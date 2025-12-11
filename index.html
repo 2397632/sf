@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guide TeamViewer – Markdown</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    main {
+      width: min(960px, 100%);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px 24px 32px;
+      box-shadow: 0 16px 60px rgba(0, 0, 0, 0.12);
+    }
+    header { margin-bottom: 16px; }
+    h1 { margin: 0 0 10px; font-size: 24px; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .segmented {
+      display: inline-flex;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-wrap: wrap;
+    }
+    .segmented button {
+      background: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .segmented button + button { border-left: 1px solid #e2e8f0; }
+    .segmented button.active {
+      background: #0ea5e9;
+      color: #ffffff;
+    }
+    #content {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+    #status {
+      color: #475569;
+      font-size: 14px;
+      margin: 8px 0 14px;
+    }
+    /* Basic markdown styling */
+    #content h2, #content h3, #content h4 {
+      margin-top: 24px;
+      color: #0f172a;
+    }
+    #content p, #content ul, #content ol {
+      color: #1f2937;
+      line-height: 1.6;
+    }
+    #content a {
+      color: #0ea5e9;
+    }
+    #content code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    #content img {
+      max-width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Guide TeamViewer</h1>
+      <div class="actions">
+        <div class="segmented" role="group" aria-label="Sélection du guide">
+          <button id="btn-client" class="active" data-guide="client">Guide Client</button>
+          <button id="btn-tech" data-guide="technicien">Guide Technicien</button>
+          <button id="btn-depannage" data-guide="depannage">Dépannage Windows</button>
+        </div>
+      </div>
+    </header>
+    <div id="status">Chargement du contenu Markdown…</div>
+    <div id="content" aria-live="polite"></div>
+  </main>
+
+  <footer style="margin-top:16px; color:#475569; font-size:14px;">
+    <div style="text-align:center;">
+      Réalisé par Nikola Simeonov et Erik Mansouri.
+    </div>
+  </footer>
+
+  <script>
+    const guides = {
+      client: { file: "guide.md", label: "Guide Client – TeamViewer" },
+      technicien: { file: "guide-technicien.md", label: "Guide Technicien – TeamViewer" },
+      depannage: { file: "depannage-windows.md", label: "Base de Connaissances – Dépannage Windows" }
+    };
+
+    async function loadMarkdown(type = "client") {
+      const status = document.getElementById("status");
+      const container = document.getElementById("content");
+      const meta = guides[type] || guides.client;
+
+      document.querySelectorAll(".segmented button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.guide === type);
+      });
+
+      try {
+        const res = await fetch(meta.file);
+        if (!res.ok) throw new Error("Impossible de charger " + meta.file);
+        const text = await res.text();
+        container.innerHTML = marked.parse(text);
+        status.textContent = "Guide affiché : " + meta.label;
+      } catch (err) {
+        status.textContent = "Erreur de chargement : " + err.message;
+        container.textContent = "Placez " + meta.file + " dans le même dossier que index.html.";
+      }
+    }
+    document.getElementById("btn-client").addEventListener("click", () => loadMarkdown("client"));
+    document.getElementById("btn-tech").addEventListener("click", () => loadMarkdown("technicien"));
+    document.getElementById("btn-depannage").addEventListener("click", () => loadMarkdown("depannage"));
+    loadMarkdown("client");
+  </script>
+</body>
+</html>
